@@ -1,10 +1,12 @@
-;;; init.el --- Init -*- lexical-binding: t; -*-
+;;; init.el --- minimal-emacs.d init.el -*- lexical-binding: t; -*-
+
+;; Copyright (C) 2024-2026 James Cherti | https://www.jamescherti.com/contact/
 
 ;; Author: James Cherti <https://www.jamescherti.com/contact/>
 ;; URL: https://github.com/jamescherti/minimal-emacs.d
 ;; Package-Requires: ((emacs "29.1"))
 ;; Keywords: maint
-;; Version: 1.5.2
+;; Version: 1.6.1
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;;; Commentary:
@@ -57,19 +59,6 @@
     (setq use-short-answers t)
   (advice-add 'yes-or-no-p :override #'y-or-n-p))
 
-;;; package.el
-
-(when (and (bound-and-true-p minimal-emacs-package-initialize-and-refresh)
-           (not (bound-and-true-p byte-compile-current-file)))
-  ;; Initialize and refresh package contents again if needed
-  (package-initialize)
-  (unless package-archive-contents
-    (package-refresh-contents))
-  (when (and (version< emacs-version "29.1")
-             (not (package-installed-p 'use-package)))
-    (package-install 'use-package))
-  (require 'use-package))
-
 ;;; Misc
 
 (setq undo-limit (* 13 160000)
@@ -94,12 +83,18 @@
       ;; internal helper files. This provides a library-focused list.
       find-library-include-other-files nil
 
+      ;; Lower the threshold to catch minified files earlier.
+      so-long-threshold 6000
+
       ;; Disable evaluation of `eval' forms in file-local variables. This
       ;; reduces the risk of executing untrusted code when opening files.
       enable-local-eval nil)
 
 ;;  `prettify-symbols-mode': Show unprettified symbol at point
 (setq prettify-symbols-unprettify-at-point 'right-edge)
+
+;; Fix a known bug: https://github.com/emacs-evil/evil/issues/1983
+(setq evil-mode-buffers nil)
 
 ;;; Minibuffer
 
@@ -153,11 +148,10 @@
       ;; change. Benefit: you never lose bookmarks if Emacs crashes.
       bookmark-save-flag 1
 
-      uniquify-buffer-name-style 'forward
+      ;; Disable bookmark fringe icon to reduce visual clutter.
+      bookmark-fringe-mark nil
 
-      ;; Disable fontification during user input to reduce lag in large buffers.
-      ;; Also helps marginally with scrolling performance.
-      redisplay-skip-fontification-on-input t)
+      uniquify-buffer-name-style 'forward)
 
 ;;; `display-line-numbers-mode'
 
@@ -176,6 +170,8 @@
 ;;; Tramp
 
 (setq tramp-verbose 1
+      tramp-use-scp-direct-remote-copying t
+      tramp-copy-size-limit (* 2 1024 1024)
       remote-file-name-inhibit-cache 50
       ;; Disable lockfiles and auto-saves for remote files to eliminate lag
       remote-file-name-inhibit-locks t
@@ -427,6 +423,10 @@ This should be called after changing `auto-save-list-file-prefix'."
 ;;; Text editing, indent, font, and formatting
 
 (setq
+ ;; The default step jumps text size too much per press and skips intermediate
+ ;; sizes. This gives finer control when zooming in or out.
+ text-scale-mode-step 1.06
+
  ;; Avoid automatic frame resizing when adjusting settings.
  global-text-scale-adjust-resizes-frames nil
 
@@ -633,7 +633,8 @@ This should be called after changing `auto-save-list-file-prefix'."
 
 ;;; ibuffer
 
-(setq ibuffer-formats
+(setq ibuffer-show-empty-filter-groups nil
+      ibuffer-formats
       '((mark modified read-only locked
               " " (name 55 55 :left :elide)
               " " (size 8 -1 :right)
@@ -674,10 +675,25 @@ This should be called after changing `auto-save-list-file-prefix'."
 ;;; Remove warnings from narrow-to-region, upcase-region...
 
 (dolist (cmd '(list-timers narrow-to-region narrow-to-page
-                           upcase-region downcase-region
-                           list-threads erase-buffer scroll-left
-                           dired-find-alternate-file set-goal-column))
+                           upcase-region downcase-region list-threads
+                           erase-buffer scroll-left set-goal-column))
   (put cmd 'disabled nil))
+
+(with-eval-after-load 'dired
+  (put 'dired-find-alternate-file 'disabled nil))
+
+;;; package.el
+
+(when (and (bound-and-true-p minimal-emacs-package-initialize-and-refresh)
+           (not (bound-and-true-p byte-compile-current-file)))
+  ;; Initialize and refresh package contents again if needed
+  (package-initialize)
+  (unless package-archive-contents
+    (package-refresh-contents))
+  (when (and (version< emacs-version "29.1")
+             (not (package-installed-p 'use-package)))
+    (package-install 'use-package))
+  (require 'use-package))
 
 ;;; Load post init
 

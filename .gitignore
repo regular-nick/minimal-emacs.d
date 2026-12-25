@@ -2,5 +2,10 @@
 !README.md
 !early-init.el
 !init.el
-!.github/
+!.dir-locals.el
+!.pre-commit-config.yaml
+!.github
+!.github/tests-minimal-emacs.el
+!.github/FUNDING.yml
+!.github/workflows/ci.yml
 !.LICENSE
