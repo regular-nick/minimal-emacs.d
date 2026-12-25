@@ -99,7 +99,7 @@
   ;; Suppress display of the *auto-package-update results* buffer.
   (auto-package-update-hide-results t)
   (auto-package-update-delete-old-versions t)
-  ;; (auto-package-update-prompt-before-update t)
+  (auto-package-update-prompt-before-update t)
 
   :config
   ;; Updates automatically at startup, but only if the configured interval has
@@ -480,7 +480,10 @@
 ;; Constrain vertical cursor movement to lines within the buffer
 (setq dired-movement-style 'bounded-files)
 
-
+(use-package majutsu
+  :ensure t
+  :vc (:url "https://github.com/0WD0/majutsu"
+            :rev :newest))
 
 
 ;; Load custom-file quietly at the end if it exists
